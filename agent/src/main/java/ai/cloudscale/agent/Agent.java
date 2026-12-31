@@ -5,6 +5,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 
 public final class Agent {
@@ -17,10 +18,13 @@ public final class Agent {
              var metricsClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build()) {
             var control = new ControlPlane(endpoint, client, state);
             var inventory = new Inventory(kube);
+            var floors = new FloorController(kube, System.getenv("WRITE_NAMESPACE"), System.getenv("SIGNING_KEY"));
             var metrics = prometheus == null || prometheus.isBlank() ? null : new Telemetry(URI.create(prometheus), metricsClient);
             int delay = 5;
             while (!Thread.currentThread().isInterrupted()) {
                 try {
+                    var identity = control.connect(secret);
+                    floors.reconcile(identity.clusterId(), Instant.now().getEpochSecond());
                     var snapshot = inventory.snapshot();
                     if (metrics != null) {
                         try {
@@ -31,8 +35,10 @@ public final class Agent {
                             System.err.println("Prometheus unavailable (" + failure.getClass().getSimpleName() + ")");
                         }
                     }
-                    control.connect(secret);
-                    control.send("heartbeat", snapshot);
+                    floors.report(control);
+                    var reply = control.send("heartbeat", snapshot);
+                    if (reply != null) floors.process(reply.path("commands"), identity.clusterId(), Instant.now().getEpochSecond());
+                    floors.report(control);
                     if (metrics != null) metrics.flush(batch -> control.send("metrics", Map.of("samples", batch)));
                     delay = 5;
                     Thread.sleep(30_000);

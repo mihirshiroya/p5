@@ -1,0 +1,20 @@
+#!/bin/bash
+# Use a throwaway signing key and in-memory database. No Kubernetes access.
+set -eu -o pipefail
+cd "$(dirname "$0")/.."
+export CLOUDSCALE_SIGNING_KEY="$(openssl genpkey -algorithm ed25519 -outform DER | openssl base64 -A)"
+export TEST_PUBLIC_KEY="$(printf %s "$CLOUDSCALE_SIGNING_KEY" | openssl base64 -d -A | openssl pkey -inform DER -pubout -outform DER | openssl base64 -A)"
+export COOKIE_SECURE=false SPRING_DATASOURCE_URL='jdbc:h2:mem:app;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE'
+export SERVER_PORT=18082 API=http://127.0.0.1:18082 SERVER_ADDRESS=127.0.0.1
+java -cp 'api/build/bundle/*' io.cloudscale.control.CloudScale &
+pid=$!
+trap 'kill "$pid" || true' EXIT
+for i in $(seq 1 100); do
+  kill -0 "$pid"
+  if curl -fs "$API/actuator/health" >/dev/null; then
+    python3 -u tests/signed.py
+    exit
+  fi
+  sleep 1
+done
+exit 1

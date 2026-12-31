@@ -24,9 +24,41 @@ metadata:
   name: {{ .Release.Namespace }}-{{ .Release.Name }}-observer
 subjects:
   - kind: ServiceAccount
-    name: {{ .Release.Name }}-observer
+    name: {{ .Release.Name }}-{{ if .Values.writer.namespace }}writer{{ else }}observer{{ end }}
     namespace: {{ .Release.Namespace }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: {{ .Release.Namespace }}-{{ .Release.Name }}-observer
+{{- if .Values.writer.namespace }}
+{{- if not .Values.writer.publicKey }}{{ fail "Writer requires an Ed25519 public key" }}{{ end }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Release.Name }}-writer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ .Release.Namespace }}-{{ .Release.Name }}-writer
+  namespace: {{ .Values.writer.namespace | quote }}
+rules:
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ .Release.Namespace }}-{{ .Release.Name }}-writer
+  namespace: {{ .Values.writer.namespace | quote }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Release.Name }}-writer
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ .Release.Namespace }}-{{ .Release.Name }}-writer
+{{- end }}

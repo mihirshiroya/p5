@@ -3,3 +3,6 @@ image: cloudscale-agent:local
 secretName: cloudscale-agent
 storage: 128Mi
 prometheus: ""
+writer:
+  namespace: ""
+  publicKey: ""

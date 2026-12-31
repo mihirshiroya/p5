@@ -18,6 +18,7 @@ class Inventory {
     private final Access access;
     private final JdbcTemplate db;
     private final JsonMapper json;
+    @org.springframework.beans.factory.annotation.Autowired @org.springframework.context.annotation.Lazy private Execution execution;
 
     Inventory(Access access, JsonMapper json) {
         this.access=access;
@@ -93,7 +94,7 @@ class Inventory {
     Map<String,?> heartbeat(@RequestHeader("Authorization") String auth,@Valid @RequestBody Snapshot snapshot) {
         var agent=resolve(auth,false);
         sync(agent.id(),snapshot);
-        return Map.of("commands",List.of());
+        return Map.of("commands",execution.dispatch(agent));
     }
 
     void sync(String cluster,Snapshot snapshot) {

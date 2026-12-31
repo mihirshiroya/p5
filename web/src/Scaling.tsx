@@ -1,3 +1,4 @@
+import { Freeze, Review } from "./Decisions"
 import { useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
@@ -61,6 +62,7 @@ function Rules({id,canEdit}:{id:string;canEdit:boolean}) {
       <div className="row justify-between flex-wrap"><h2>{row.action} · {row.desired} replicas</h2><strong>{row.status}</strong></div>
       <ul>{row.reasons.map((reason,i) => <li key={i}>{reason}</li>)}</ul>
       <p className="sub">Created {new Date(row.at).toLocaleString()} · Expires {new Date(row.expiresAt).toLocaleString()}</p>
+      {canEdit && <Review row={row}/>}
     </article>)}
   </>
 }
@@ -69,6 +71,7 @@ export function Scaling({user}:{user:User}) {
   const {workload} = useFleet()
   const canEdit = ['ADMIN','SRE'].includes(user.role)
   return <>
+    {canEdit && user.scope === "*" && <Freeze />}
     <SelectWorkload />
     {workload && <Rules key={workload.id} id={workload.id} canEdit={canEdit} />}
   </>

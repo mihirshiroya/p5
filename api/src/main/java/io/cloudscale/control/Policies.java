@@ -25,6 +25,7 @@ class Policies {
         this.db=access.db;
     }
 
+    Inventory.Agent resolve(String auth) { return forecasts.inventory.resolve(auth,false); }
     Map<String,Object> scope(User u,String id) { return forecasts.inventory.workload(u,id); }
 
     @GetMapping("/workloads/{id}/policy")
@@ -66,7 +67,7 @@ class Policies {
         Forecast rps=null;
         var raw=forecasts.metrics.history(w,14*1440);
         if(raw.stream().allMatch(p->p.rps()!=null)) rps=Baselines.forecast(data,"RPS",15);
-        Long last=db.queryForObject("SELECT max(approved) FROM recommendation WHERE workload_id=?",Long.class,w.get("id"));
+        Long last=db.queryForObject("SELECT max(approved) FROM recommendation WHERE workload_id=? AND status<>'QUEUED'",Long.class,w.get("id"));
         int max=w.get("hpa_max")==null?Integer.MAX_VALUE:(int)w.get("hpa_max");
         int current=(int)w.get("replicas");
         boolean demo=(boolean)w.get("demo");

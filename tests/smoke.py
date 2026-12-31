@@ -84,3 +84,32 @@ viewer.call(query, status=404)
 b.call(query, status=404)
 agent.call("/agent/metrics", {"samples":[dict(sample, cpu=-1)]}, headers=bearer, csrf=False, status=400)
 print("Deduplication, validation and range access passed")
+
+demo = a.call("/demo", {})["id"]
+sample_id = a.call("/clusters/"+demo+"/workloads")[0]["id"]
+work = "/workloads/" + sample_id
+request = dict(target="CPU", horizonMinutes=15)
+forecast = a.call(work+"/forecasts", request)
+assert forecast["p90"] >= forecast["p50"] and forecast["windows"] > 0
+b.call("/forecasts/"+forecast["id"], status=404)
+assert a.call("/forecasts/"+forecast["id"])["datasetVersion"] == forecast["datasetVersion"]
+viewer.call(work+"/policy", status=404)
+policy = a.call(work+"/policy")
+policy["target"] = .25
+a.call(work+"/policy", policy, method="PUT")
+rec = a.call(work+"/recommendations", {})
+assert 1 <= rec["desired"] <= 6
+assert b.call("/recommendations") == []
+if rec["approvable"]:
+    approve = "/recommendations/"+rec["id"]+"/approve"
+    headers = {"Idempotency-Key": run}
+    b.call(approve, {}, headers=headers, status=404)
+    for _ in range(2):
+        assert a.call(approve, {}, headers=headers)["status"] == "SIMULATED"
+    print("Idempotent simulated approval passed")
+else:
+    print("Policy held sample workload", rec["reasons"])
+a.call("/scaling/freeze", {"frozen": True})
+assert not a.call(work+"/recommendations", {})["approvable"]
+assert not b.call("/scaling/freeze")["frozen"]
+print("Forecast access, recommendation bounds and emergency freeze passed")
