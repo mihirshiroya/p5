@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { useData } from './api'
 import { SelectWorkload, useFleet } from './Fleet'
 
-export type Sample = { at:string; cpu:number; memory:number; rps:number; replicas:number }
+export type Sample = { at:string; cpu:number; memory:number; rps:number|null; replicas:number }
 export const useRange = create<{minutes:number; change:(minutes:number)=>void}>(set => ({
   minutes:Number(localStorage.getItem('range')) || 60,
   change:minutes => { localStorage.setItem('range', String(minutes)); set({minutes}) }
@@ -42,7 +42,7 @@ export function Telemetry() {
           <thead><tr><th>Time</th><th>CPU (cores)</th><th>Memory (MiB)</th><th>Requests/s</th><th>Replicas</th></tr></thead>
           <tbody>{data.slice(-100).reverse().map(d => <tr key={d.at}>
             <td>{new Date(d.at).toLocaleString()}</td><td>{d.cpu.toFixed(3)}</td><td>{d.memory.toFixed(1)}</td>
-            <td>{d.rps.toFixed(2)}</td><td>{d.replicas}</td>
+            <td>{d.rps?.toFixed(2) ?? "—"}</td><td>{d.replicas}</td>
           </tr>)}</tbody>
         </table></div>
       </> : <p>{samples.isPending ? 'Loading…' : 'No samples in this time range.'}</p>}

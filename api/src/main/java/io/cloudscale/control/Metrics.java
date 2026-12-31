@@ -15,12 +15,14 @@ import static io.cloudscale.control.Access.*;
 @RequestMapping("/api/v1")
 @Transactional
 class Metrics {
+    private final org.springframework.context.ApplicationEventPublisher publisher;
     private final Access access;
     private final Inventory inventory;
     private final JsonMapper json;
     private final JdbcTemplate db;
 
-    Metrics(Access access, Inventory inventory, JsonMapper json) {
+    Metrics(Access access, Inventory inventory, JsonMapper json, org.springframework.context.ApplicationEventPublisher publisher) {
+        this.publisher=publisher;
         this.access=access;
         this.inventory=inventory;
         this.json=json;
@@ -40,6 +42,7 @@ class Metrics {
         var ids=new HashMap<List<String>,String>();
         db.queryForList("SELECT * FROM workload WHERE cluster_id=?",agent.id()).forEach(w ->
             ids.put(List.of((String)w.get("namespace"),(String)w.get("name"),(String)w.get("kind")),(String)w.get("id")));
+        var events=new HashSet<Ingested>();
         var rows=new ArrayList<Object[]>();
         for(var s:batch.samples()) {
             String wid=ids.get(List.of(s.namespace(),s.name(),s.kind()));
@@ -49,16 +52,26 @@ class Metrics {
                 || s.extra()!=null && s.extra().values().stream().anyMatch(v->!Double.isFinite(v)))
                 throw invalid("Invalid timestamp or sample");
             var at=s.at().truncatedTo(ChronoUnit.MINUTES).atOffset(ZoneOffset.UTC);
+            events.add(new Ingested(agent.tenant(),s.namespace(),wid));
             rows.add(new Object[]{wid,at,s.cpu(),s.memory(),s.rps(),s.replicas(),json.writeValueAsString(s.extra())});
         }
         db.batchUpdate("INSERT INTO telemetry VALUES(?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",rows);
+        events.forEach(publisher::publishEvent);
     }
 
     @GetMapping("/metrics/query")
     List<Point> query(@RequestParam String workloadId,@RequestParam(defaultValue="60") int minutes) {
         if(minutes<1 || minutes>43200) throw invalid("Range must be 1 to 43200 minutes");
         var w=inventory.workload(access.user(),workloadId);
-        return history(w,minutes);
+        var all=history(w,minutes);
+        if(all.size()<=1440) return all;
+        // Retain the CPU peak and its contemporaneous values in each display bucket.
+        var peaks=new ArrayList<Point>();
+        int stride=Math.ceilDiv(minutes,1440);
+        for(int i=0;i<all.size();i+=stride) {
+            peaks.add(Collections.max(all.subList(i,Math.min(i+stride,all.size())),Comparator.comparingDouble(Point::cpu)));
+        }
+        return peaks;
     }
 
     List<Point> history(Map<String,Object> w,int minutes) {

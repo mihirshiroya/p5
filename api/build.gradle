@@ -3,6 +3,7 @@ tasks.withType(JavaCompile).configureEach { options.compilerArgs.add("-parameter
 repositories { mavenCentral() }
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
 dependencies {
+    implementation "org.springframework.boot:spring-boot-starter-websocket"
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation "org.bouncycastle:bcprov-jdk18on:1.83"
     implementation platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.boot.get()}")
