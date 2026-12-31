@@ -116,3 +116,9 @@ print("Forecast access, recommendation bounds and emergency freeze passed")
 assert isinstance(a.call("/anomalies?workloadId="+wid), list)
 b.call("/incidents?workloadId="+wid, status=404)
 assert a.call("/incidents?workloadId="+wid) == []
+price = dict(cpuHourPrice=.05, gibHourPrice=.01, budget=500)
+a.call("/pricing", price, method="PUT")
+viewer.call("/pricing", price, method="PUT", status=403)
+assert b.call("/pricing") != price
+cost = a.call("/costs?workloadId="+sample_id)
+assert abs(cost["total"] - cost["cpuCost"] - cost["memoryCost"]) < .0001
