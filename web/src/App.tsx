@@ -1,3 +1,5 @@
+import { Benchmark } from "./Benchmark"
+import { Gauge } from "lucide-react"
 import { Overview } from "./Overview"
 import { LayoutDashboard } from "lucide-react"
 import { Telemetry } from "./Telemetry"
@@ -18,6 +20,7 @@ const pages: Page[] = [
   {path: "/", label: "Overview", icon: LayoutDashboard, view: Overview},
   {path: "/infrastructure", label: "Infrastructure", icon: Layers3, view: Fleet},
   {path: "/telemetry", label: "Telemetry", icon: Database, view: Telemetry},
+  {path: "/backtesting", label: "Backtesting", icon: Gauge, view: Benchmark},
   {path: '/settings', label: 'Workspace', icon: Settings2, view: Settings},
   {path: '/audit', label: 'Audit log', icon: Activity, view: Audit},
 ]
