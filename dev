@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 077
+if [ ! -e .env.local ]; then
+  printf 'DB_PASSWORD=%s\nSTORAGE_PASSWORD=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" >.env.local
+fi
+exec docker compose --env-file .env.local up --build "$@"

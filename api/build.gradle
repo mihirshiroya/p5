@@ -1,0 +1,28 @@
+plugins { id 'java' }
+repositories { mavenCentral() }
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+dependencies {
+    implementation platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.boot.get()}")
+    implementation platform("org.springframework.modulith:spring-modulith-bom:${libs.versions.modulith.get()}")
+    ['webmvc', 'actuator', 'jdbc', 'flyway', 'validation'].each {
+        implementation "org.springframework.boot:spring-boot-starter-${it}"
+    }
+    implementation 'org.springframework.modulith:spring-modulith-starter-core'
+    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${libs.versions.springdoc.get()}"
+    runtimeOnly 'org.postgresql:postgresql'
+    runtimeOnly 'org.flywaydb:flyway-database-postgresql'
+    runtimeOnly 'com.h2database:h2'
+    runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test { useJUnitPlatform() }
+tasks.register('bootRun', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.cloudscale.control.CloudScale'
+}
+tasks.register('bundle', Sync) {
+    from configurations.runtimeClasspath
+    from jar
+    into layout.buildDirectory.dir('bundle')
+}

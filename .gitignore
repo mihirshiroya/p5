@@ -1,0 +1,13 @@
+.gradle/
+**/build/
+node_modules/
+dist/
+.env*
+*.log
+*.key
+*.pem
+.idea/
+coverage/
+data/
+playwright-report/
+test-results/

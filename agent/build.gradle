@@ -1,0 +1,18 @@
+plugins {
+    id 'application'
+}
+
+repositories { mavenCentral() }
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+application { mainClass = 'ai.cloudscale.agent.Agent' }
+
+dependencies {
+    implementation 'io.fabric8:kubernetes-client:7.9.1'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.21.1'
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.17'
+    testImplementation "io.fabric8:kubernetes-server-mock:7.9.1"
+    testImplementation platform('org.junit:junit-bom:6.0.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test { useJUnitPlatform() }

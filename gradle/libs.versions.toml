@@ -1,0 +1,4 @@
+[versions]
+boot = "4.2.1"
+modulith = "2.2.0"
+springdoc = "3.3.1"

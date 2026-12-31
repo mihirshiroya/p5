@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 700 480">
+ <defs>
+  <linearGradient id="lid" x2="0.65" y2="1">
+   <stop stop-color="white"/>
+   <stop offset="1" stop-color="#e6e5ff"/>
+  </linearGradient>
+  <linearGradient id="edge">
+   <stop stop-color="#dbdaff"/>
+   <stop offset=".48" stop-color="#b7afff"/>
+   <stop offset=".52" stop-color="#988cff"/>
+   <stop offset="1" stop-color="#b9b0ff"/>
+  </linearGradient>
+  <linearGradient id="glass" x2="1" y2=".5">
+   <stop stop-color="#a79bff"/><stop offset="1" stop-color="#6240eb"/>
+  </linearGradient>
+  <pattern id="grid" width="100" height="56" patternUnits="userSpaceOnUse">
+   <path d="M0 28 50 0 100 28 50 56Z" fill="none" stroke="#c2bff6"/>
+   <circle cx="50" r="2" fill="#afa6ff" cy="0"/>
+  </pattern>
+  <g id="slab">
+   <path d="M-110 0v17Q-110 24-100 29L-10 79Q0 84 10 79L100 29Q110 24 110 17V0Z" fill="url(#edge)"/>
+   <path d="M-100 -10-10 -60Q0 -65 10 -60L100 -10Q120 0 100 10L10 60Q0 65 -10 60L-100 10Q-120 0-100 -10Z" fill="url(#lid)" stroke="white" stroke-width="2"/>
+   <path d="M-88 24l30 17" stroke="#7761ff" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="88" cy="25" r="3" fill="#bcfff1"/>
+   <circle cx="77" cy="31" r="3" fill="#fff"/>
+  </g>
+  <g id="stack">
+   <use xlink:href="#slab" y="60"/>
+   <use xlink:href="#slab" y="30"/>
+   <use xlink:href="#slab"/>
+   <path d="M-39 -2 0 -24 39 -2 0 20Z" fill="url(#glass)"/>
+  </g>
+  <g id="spark"><circle r="9" fill="#7e66f5" opacity=".2"/><circle r="5" fill="#7b5cfa" stroke="white" stroke-width="2"/></g>
+ </defs>
+ <rect width="700" height="480" fill="url(#grid)" opacity=".45"/>
+ <path d="M0 252 150 168 350 280 550 168 700 252M0 140 150 224 250 168 350 224 450 168 550 224 700 140M0 364 150 280 350 392 550 280 700 364M50 0 250 112 350 56 450 112 650 0M350 224V56" stroke="#917efa" stroke-width="2" fill="none"/>
+ <use xlink:href="#spark" x="350" y="56"/>
+ <use xlink:href="#spark" x="450" y="112"/>
+ <use xlink:href="#spark" x="250" y="112"/>
+ <use xlink:href="#spark" x="250" y="336"/>
+ <use xlink:href="#spark" x="450" y="336"/>
+ <use xlink:href="#spark" x="100" y="308"/>
+ <use xlink:href="#spark" x="600" y="308"/>
+ <use xlink:href="#stack" transform="translate(150 154) scale(.57)"/>
+ <use xlink:href="#stack" transform="translate(550 154) scale(.57)"/>
+ <use xlink:href="#slab" transform="translate(350 310) scale(1.28)"/>
+ <use xlink:href="#slab" transform="translate(350 258) scale(1.28)"/>
+ <use xlink:href="#slab" transform="translate(350 206) scale(1.28)"/>
+ <g transform="translate(350 198) scale(1.15 .68) rotate(45)">
+  <rect x="-50" y="-50" width="100" height="100" rx="23" fill="url(#glass)"/>
+  <g transform="scale(2.5) translate(-20 -20)">
+   <path d="M13 29a7 7 0 0 1-1-13.9 9.4 9.4 0 0 1 18 2A6.2 6.2 0 0 1 28 29H13Z" fill="white"/>
+   <path d="m13 25 5-5 3 3 6-7m-5.5 0H27v5.5" fill="none" stroke="#684bec" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+ </g>
+</svg>

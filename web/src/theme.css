@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  font-family: 'Inter Variable', sans-serif;
+  color: #171d31;
+  background: #f7f8fc;
+  font-size: 14px;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  --accent: #6044de;
+  --muted: #606c82;
+  --line: #e3e6ef;
+  --surface: white;
+  --tint: #f1efff;
+}
+.centered { display: grid; place-content: center; min-height: 100dvh; text-align: center; gap: 30px; }
+.brand { display: flex; align-items: center; font-weight: 740; letter-spacing: -.85px; font-size: 21px; }
+.brand img { margin-right: 10px; }
+.brand span { color: var(--accent); margin-left: 5px; }
+h1 { font-size: 28px; font-weight: 680; letter-spacing: -1px; }
+.access { display: grid; grid-template-columns: 1fr 1fr; min-height: 100dvh; background: white; }
+.entry { display: flex; flex-direction: column; padding: clamp(24px, 3.7vw, 72px); }
+.entry section { width: min(390px, 100%); margin: auto; padding-block: 48px; }
+.access aside {
+  background: radial-gradient(ellipse at 57% 35%, #dad6ff 0%, #f2f1ff 62%, #ebeafd);
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+  overflow: hidden; padding-bottom: 5vh; text-align: center;
+}
+.access aside img { width: min(100%, 720px); mask-image: radial-gradient(ellipse, black 42%, transparent 75%); }
+.access aside div { max-width: 480px; padding: 0 26px; }
+.access aside h2 { font-size: clamp(24px, 2.2vw, 40px); font-weight: 680; letter-spacing: -.045em; }
+.access aside p { font-size: 16px; margin-top: 8px; color: #555575; line-height: 1.65; }
+@media (max-width: 760px) {
+  .access { grid-template-columns: 1fr; }
+  .access aside { display: none; }
+}
