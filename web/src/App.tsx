@@ -1,3 +1,5 @@
+import { Copilot } from "./Copilot"
+import { Sparkles } from "lucide-react"
 import { Simulation } from "./Simulation"
 import { FlaskConical } from "lucide-react"
 import { Costs } from "./Costs"
@@ -39,6 +41,7 @@ const pages: Page[] = [
   {path: "/simulation", label: "Simulation", icon: FlaskConical, view: Simulation},
   {path: "/backtesting", label: "Backtesting", icon: Gauge, view: Benchmark},
   {path: "/models", label: "Model centre", icon: BrainCircuit, view: Models},
+  {path: "/copilot", label: "Copilot", icon: Sparkles, view: Copilot},
   {path: '/settings', label: 'Workspace', icon: Settings2, view: Settings},
   {path: '/audit', label: 'Audit log', icon: Activity, view: Audit},
 ]

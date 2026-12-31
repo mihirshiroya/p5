@@ -1,3 +1,4 @@
+import { DriftPanel } from "./Copilot"
 import { lazy, Suspense, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Parameters, type Target } from './Benchmark'
@@ -62,6 +63,7 @@ export function Predictions() {
 export function Models() {
   const models = useData<{name:string;status:string;description:string}[]>('/models')
   return <>
+    <DriftPanel />
     {models.isPending && <p>Loading models…</p>}
     {models.error && <p role="alert">{models.error.message}</p>}
     {models.data?.map(m => <section key={m.name} className="panel">
