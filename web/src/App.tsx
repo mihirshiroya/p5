@@ -1,3 +1,5 @@
+import { Anomalies } from "./Anomalies"
+import { TriangleAlert } from "lucide-react"
 import { Scaling } from "./Scaling"
 import { SlidersHorizontal } from "lucide-react"
 import { Predictions } from "./Predictions"
@@ -28,6 +30,7 @@ const pages: Page[] = [
   {path: "/telemetry", label: "Telemetry", icon: Database, view: Telemetry},
   {path: "/predictions", label: "Predictions", icon: ChartSpline, view: Predictions},
   {path: "/scaling", label: "Scaling", icon: SlidersHorizontal, view: Scaling},
+  {path: "/anomalies", label: "Anomalies", icon: TriangleAlert, view: Anomalies},
   {path: "/backtesting", label: "Backtesting", icon: Gauge, view: Benchmark},
   {path: "/models", label: "Model centre", icon: BrainCircuit, view: Models},
   {path: '/settings', label: 'Workspace', icon: Settings2, view: Settings},

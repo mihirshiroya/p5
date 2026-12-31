@@ -113,3 +113,6 @@ a.call("/scaling/freeze", {"frozen": True})
 assert not a.call(work+"/recommendations", {})["approvable"]
 assert not b.call("/scaling/freeze")["frozen"]
 print("Forecast access, recommendation bounds and emergency freeze passed")
+assert isinstance(a.call("/anomalies?workloadId="+wid), list)
+b.call("/incidents?workloadId="+wid, status=404)
+assert a.call("/incidents?workloadId="+wid) == []
