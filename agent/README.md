@@ -22,8 +22,13 @@ kubectl --context kind-cloudscale -n cloudscale create secret generic cloudscale
   --from-file=token=/secure/token --from-file=ca.crt=/secure/ca.crt \
   --from-file=tls.crt=/secure/client.crt --from-file=tls.key=/secure/client.key
 helm upgrade --install cloudscale deploy/agent --kube-context kind-cloudscale -n cloudscale \
-  --set-string endpoint=https://control.example
+  --set-string endpoint=https://control.example \
+  --set-string prometheus=http://prometheus-operated.monitoring.svc:9090
 kubectl --context kind-cloudscale -n cloudscale rollout status deploy/cloudscale-agent
 ```
 
 The chart needs a default storage class. The enrolled bearer credential is kept in a private file on the PVC and reused after restarts. Encrypt Secrets and persistent volumes at rest, restrict access to the namespace and restart the pod after certificate rotation. If the initial enrollment response is lost, revoke the registration and issue a fresh token. A successful rollout only confirms startup. Verify heartbeat and inventory at the control plane. For remote clusters publish the image to your registry and override `image` with an immutable reference.
+
+## Telemetry
+
+Set the optional `prometheus` chart value to a trusted in-cluster Prometheus origin. For production use HTTPS with a public or JVM-trusted certificate. The URL is operator-controlled, redirects are disabled and the control plane credentials are never sent to this endpoint. The collector resolves Kubernetes ownership through ReplicaSets, sums per-pod CPU cores and working memory in MiB, and skips incomplete minutes. Request throughput is optional and uses the Micrometer HTTP server counter. Other signals depend on kube-state-metrics and cAdvisor availability. During an upload outage the agent keeps up to 20,000 samples in memory in FIFO order, evicting oldest batches first. A process restart discards pending samples. Replays retain their original UTC minute.

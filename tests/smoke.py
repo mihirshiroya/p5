@@ -72,3 +72,15 @@ wid = a.call(path)[0]["id"]
 assert b.call(path) == [] and viewer.call(path) == []
 assert a.call("/demo", {})["id"] != registration["id"]
 print("One-time enrollment, heartbeat and namespace isolation passed")
+
+from datetime import datetime, timezone
+sample = dict(spec, at=datetime.now(timezone.utc).replace(second=0, microsecond=0).isoformat(),
+              cpu=.9, memory=800, rps=100)
+for _ in range(2):
+    agent.call("/agent/metrics", {"samples": [sample]}, headers=bearer, csrf=False)
+query = "/metrics/query?workloadId=" + wid
+assert len(a.call(query)) == 1
+viewer.call(query, status=404)
+b.call(query, status=404)
+agent.call("/agent/metrics", {"samples":[dict(sample, cpu=-1)]}, headers=bearer, csrf=False, status=400)
+print("Deduplication, validation and range access passed")

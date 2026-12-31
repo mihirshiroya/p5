@@ -1,3 +1,5 @@
+import { Telemetry } from "./Telemetry"
+import { Database } from "lucide-react"
 import { Fleet } from "./Fleet"
 import { Layers3 } from "lucide-react"
 import { useEffect, useState, type ComponentType } from 'react'
@@ -12,6 +14,7 @@ import { Settings, Audit } from './Settings'
 type Page = { path: string; label: string; icon: LucideIcon; view: ComponentType<{ user: User }> }
 const pages: Page[] = [
   {path: "/infrastructure", label: "Infrastructure", icon: Layers3, view: Fleet},
+  {path: "/telemetry", label: "Telemetry", icon: Database, view: Telemetry},
   {path: '/settings', label: 'Workspace', icon: Settings2, view: Settings},
   {path: '/audit', label: 'Audit log', icon: Activity, view: Audit},
 ]

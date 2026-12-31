@@ -41,6 +41,8 @@ spec:
             capabilities:
               drop: ["ALL"]
           env:
+            - name: PROMETHEUS
+              value: {{ .Values.prometheus | quote }}
             - name: CONTROL_PLANE
               value: {{ required "Supply an HTTPS endpoint" .Values.endpoint | quote }}
           resources:
