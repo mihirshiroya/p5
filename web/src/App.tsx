@@ -1,3 +1,5 @@
+import { Scaling } from "./Scaling"
+import { SlidersHorizontal } from "lucide-react"
 import { Predictions } from "./Predictions"
 import { ChartSpline } from "lucide-react"
 import { Models } from "./Predictions"
@@ -25,6 +27,7 @@ const pages: Page[] = [
   {path: "/infrastructure", label: "Infrastructure", icon: Layers3, view: Fleet},
   {path: "/telemetry", label: "Telemetry", icon: Database, view: Telemetry},
   {path: "/predictions", label: "Predictions", icon: ChartSpline, view: Predictions},
+  {path: "/scaling", label: "Scaling", icon: SlidersHorizontal, view: Scaling},
   {path: "/backtesting", label: "Backtesting", icon: Gauge, view: Benchmark},
   {path: "/models", label: "Model centre", icon: BrainCircuit, view: Models},
   {path: '/settings', label: 'Workspace', icon: Settings2, view: Settings},
