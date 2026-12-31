@@ -29,6 +29,40 @@ class Forecasts {
             .map(p->new Sample(p.at(),p.cpu(),p.memory(),p.rps()==null?0:p.rps(),p.replicas())).toList();
     }
 
+    record Request(@NotNull @Pattern(regexp="CPU|MEMORY|RPS") String target,
+                   @Min(5) @Max(1440) int horizonMinutes) {}
+
+    private final tools.jackson.databind.json.JsonMapper json=tools.jackson.databind.json.JsonMapper.builder().build();
+
+    @PostMapping("/workloads/{id}/forecasts")
+    Map<String,Object> predict(@PathVariable String id,@Valid @RequestBody Request request) {
+        var w=inventory.workload(access.user(),id);
+        var forecast=Baselines.forecast(dataset(w,request.target()),request.target(),request.horizonMinutes());
+        String uuid=Access.id();
+        access.db.update("INSERT INTO prediction VALUES(?,?,?,?)",uuid,id,now(),json.writeValueAsString(forecast));
+        Map<String,Object> response=json.convertValue(forecast,new tools.jackson.core.type.TypeReference<>() {});
+        response.put("id",uuid);
+        return response;
+    }
+
+    @GetMapping("/forecasts/{id}")
+    Forecast get(@PathVariable String id) {
+        var u=access.user();
+        var row=access.db.queryForList("SELECT * FROM prediction WHERE id=?",id).stream()
+            .findFirst().orElseThrow(Access::missing);
+        inventory.workload(u,(String)row.get("workload_id"));
+        return json.readValue((String)row.get("forecast"),Forecast.class);
+    }
+
+    @GetMapping("/models")
+    List<Map<String,String>> models() {
+        access.user();
+        return List.of(
+            Map.of("name","Seasonal naive v1","status","Baseline","description","Same minute yesterday or the last value during warm-up."),
+            Map.of("name","Holt-Winters v1","status","Baseline","description","Damped trend and daily seasonality. Selected when rolling MAE improves."),
+            Map.of("name","XGBoost","status","Offline","description","Quantile training is isolated. No promoted artifact is served."));
+    }
+
     @GetMapping("/workloads/{id}/backtest")
     Backtest benchmark(@PathVariable String id,@RequestParam String target,@RequestParam int horizonMinutes) {
         var w=inventory.workload(access.user(),id);

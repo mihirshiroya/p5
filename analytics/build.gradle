@@ -3,8 +3,28 @@ plugins { id 'java-library' }
 repositories { mavenCentral() }
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
 dependencies {
+    implementation('ml.dmlc:xgboost4j_2.13:3.5.0') {
+        // Only the Java binding is used.
+        exclude group: 'org.scala-lang'
+        exclude group: 'org.scala-lang.modules'
+    }
+    implementation 'software.amazon.randomcutforest:randomcutforest-core:4.4.0'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.1'
+
     testImplementation platform('org.junit:junit-bom:6.0.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
-test { useJUnitPlatform() }
+test {
+    useJUnitPlatform()
+    environment 'OMP_NUM_THREADS', '1'
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+}
+
+tasks.register('train', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.cloudscale.analytics.Worker'
+    workingDir = rootProject.projectDir
+    environment 'OMP_NUM_THREADS', '1'
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+}

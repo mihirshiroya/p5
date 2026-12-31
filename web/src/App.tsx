@@ -1,3 +1,7 @@
+import { Predictions } from "./Predictions"
+import { ChartSpline } from "lucide-react"
+import { Models } from "./Predictions"
+import { BrainCircuit } from "lucide-react"
 import { Benchmark } from "./Benchmark"
 import { Gauge } from "lucide-react"
 import { Overview } from "./Overview"
@@ -20,7 +24,9 @@ const pages: Page[] = [
   {path: "/", label: "Overview", icon: LayoutDashboard, view: Overview},
   {path: "/infrastructure", label: "Infrastructure", icon: Layers3, view: Fleet},
   {path: "/telemetry", label: "Telemetry", icon: Database, view: Telemetry},
+  {path: "/predictions", label: "Predictions", icon: ChartSpline, view: Predictions},
   {path: "/backtesting", label: "Backtesting", icon: Gauge, view: Benchmark},
+  {path: "/models", label: "Model centre", icon: BrainCircuit, view: Models},
   {path: '/settings', label: 'Workspace', icon: Settings2, view: Settings},
   {path: '/audit', label: 'Audit log', icon: Activity, view: Audit},
 ]
