@@ -19,6 +19,9 @@ import static io.cloudscale.control.Access.*;
 @Configuration
 @Profile("api")
 class BrowserSecurity {
+    @Bean org.springframework.security.core.userdetails.UserDetailsService disableDefaultLogin() {
+        return name -> { throw new org.springframework.security.core.userdetails.UsernameNotFoundException("Use the session API"); };
+    }
     @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
         // API authorization is evaluated against current DB membership on every request.
         return http.csrf(c -> c.ignoringRequestMatchers("/api/v1/agent/**"))

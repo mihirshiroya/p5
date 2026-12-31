@@ -3,6 +3,8 @@ tasks.withType(JavaCompile).configureEach { options.compilerArgs.add("-parameter
 repositories { mavenCentral() }
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
 dependencies {
+    implementation "org.springframework.session:spring-session-data-redis"
+    implementation "io.lettuce:lettuce-core"
     implementation "org.springframework.ai:spring-ai-ollama:2.1.0"
     implementation project(":analytics")
     implementation "org.springframework.boot:spring-boot-starter-websocket"
@@ -21,6 +23,7 @@ dependencies {
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation "org.springframework.modulith:spring-modulith-core"
+    testImplementation "com.tngtech.archunit:archunit:1.5.1"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 test { useJUnitPlatform() }

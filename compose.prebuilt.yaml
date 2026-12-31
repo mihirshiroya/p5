@@ -1,0 +1,10 @@
+# Use after :api:bundle and web's npm run build when BuildKit cannot reach package registries.
+services:
+  api:
+    build:
+      context: api/build/bundle
+      dockerfile: ../../Dockerfile.prebuilt
+  web:
+    build:
+      context: web
+      dockerfile: Dockerfile.prebuilt

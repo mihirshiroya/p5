@@ -37,7 +37,7 @@ class Assistant {
 
     @GetMapping("/workloads/{id}/drift")
     Drift.Report inspect(@PathVariable String id,@RequestParam String target) {
-        var w=forecasts.inventory.workload(forecasts.access.user(),id);
+        var w=forecasts.inventory().workload(forecasts.access().user(),id);
         return Drift.inspect(forecasts.dataset(w,target),target);
     }
 
@@ -46,7 +46,7 @@ class Assistant {
 
     @PostMapping("/copilot")
     Answer ask(@Valid @RequestBody Question q) {
-        var w=forecasts.inventory.workload(forecasts.access.user(),q.workloadId());
+        var w=forecasts.inventory().workload(forecasts.access().user(),q.workloadId());
         var rows=forecasts.dataset(w,"CPU");
         var latest=rows.getLast();
         var forecast=Baselines.forecast(rows,"CPU",15);

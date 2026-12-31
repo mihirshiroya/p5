@@ -7,10 +7,15 @@ import jakarta.validation.constraints.*;
 import org.springframework.web.bind.annotation.*;
 import static io.cloudscale.control.Access.*;
 
+@org.springframework.transaction.annotation.Transactional
 @RestController
 @RequestMapping("/api/v1")
 class Forecasts {
-    final Access access;
+    Access access() { return access; }
+    Inventory inventory() { return inventory; }
+    Metrics metrics() { return metrics; }
+
+    private final Access access;
     final Inventory inventory;
     final Metrics metrics;
 

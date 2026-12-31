@@ -1,0 +1,5 @@
+apiVersion: v2
+name: cloudscale
+description: CloudScale API and console for an existing private platform
+type: application
+version: 0.1.0

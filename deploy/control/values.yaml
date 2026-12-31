@@ -1,0 +1,4 @@
+apiImage: ""
+webImage: ""
+environmentSecret: cloudscale-runtime
+replicas: 1

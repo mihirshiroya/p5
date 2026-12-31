@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.web.bind.annotation.*;
 import static io.cloudscale.control.Access.*;
 
+@org.springframework.transaction.annotation.Transactional
 @RestController
 @RequestMapping("/api/v1")
 class Incidents {
@@ -19,13 +20,13 @@ class Incidents {
 
     Incidents(Forecasts forecasts) {
         this.forecasts=forecasts;
-        access=forecasts.access;
+        access=forecasts.access();
         db=access.db;
     }
 
     @GetMapping("/anomalies")
     List<Anomalies.Finding> anomalies(@RequestParam String workloadId) {
-        var w=forecasts.inventory.workload(access.user(),workloadId);
+        var w=forecasts.inventory().workload(access.user(),workloadId);
         return Anomalies.detect(forecasts.dataset(w,"CPU"));
     }
 
@@ -33,8 +34,8 @@ class Incidents {
     @Transactional(propagation=Propagation.REQUIRES_NEW)
     public void detect(Ingested event) {
         var agent=new User("detector","","",event.tenant(),"AGENT",event.namespace());
-        var w=forecasts.inventory.workload(agent,event.workloadId());
-        var rows=forecasts.metrics.history(w,1440).stream()
+        var w=forecasts.inventory().workload(agent,event.workloadId());
+        var rows=forecasts.metrics().history(w,1440).stream()
             .map(p->new Sample(p.at(),p.cpu(),p.memory(),p.rps()==null?0:p.rps(),p.replicas())).toList();
         for(var f:Anomalies.detect(rows)) {
             if(!"CRITICAL".equals(f.severity())) continue;
@@ -49,7 +50,7 @@ class Incidents {
 
     @GetMapping("/incidents")
     List<Incident> list(@RequestParam String workloadId) {
-        forecasts.inventory.workload(access.user(),workloadId);
+        forecasts.inventory().workload(access.user(),workloadId);
         return db.query("SELECT * FROM incident WHERE workload_id=? ORDER BY occurred DESC LIMIT 100",
             (rs,i)->new Incident(rs.getString("id"),rs.getString("summary"),rs.getString("status"),
                 Instant.ofEpochMilli(rs.getLong("occurred"))),workloadId);
@@ -61,7 +62,7 @@ class Incidents {
         var u=access.user(); u.require("SRE");
         String wid=db.queryForList("SELECT workload_id FROM incident WHERE id=?",String.class,id)
             .stream().findFirst().orElseThrow(Access::missing);
-        forecasts.inventory.workload(u,wid);
+        forecasts.inventory().workload(u,wid);
         String status=action.equals("resolve")?"RESOLVED":"ACKNOWLEDGED";
         if(db.update("UPDATE incident SET status=? WHERE id=? AND status<>'RESOLVED' AND status<>?",status,id,status)==1)
             access.audit(u,action,id);

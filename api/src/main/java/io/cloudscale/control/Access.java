@@ -47,6 +47,15 @@ class Access {
     static ResponseStatusException invalid(String reason) { return new ResponseStatusException(HttpStatus.BAD_REQUEST, reason); }
     static ResponseStatusException unauthorized() { return new ResponseStatusException(HttpStatus.UNAUTHORIZED); }
 
+    @org.springframework.beans.factory.annotation.Value("${spring.datasource.url}")
+    private String url;
+
+    void bind(String tenant) {
+        if(url.startsWith("jdbc:postgresql:") &&
+                org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())
+            db.queryForObject("SELECT set_config('cloudscale.tenant',?,true)",String.class,tenant);
+    }
+
     User user() {
         String auth = request.getHeader("Authorization");
         boolean machine = auth != null && auth.startsWith("Bearer ");
@@ -65,10 +74,12 @@ class Access {
                 WHERE k.digest=? AND k.expires>? AND (m.scope='*' OR m.scope=k.scope)
                 """;
         }
-        return db.query(query, (rs,i) -> new User(rs.getString(1),rs.getString(2),rs.getString(3),
+        var user=db.query(query, (rs,i) -> new User(rs.getString(1),rs.getString(2),rs.getString(3),
             rs.getString(4),rs.getString(5),rs.getString(6)),
             machine ? new Object[]{digest(auth.substring(7)),now()} : new Object[]{email})
             .stream().findFirst().orElseThrow(Access::unauthorized);
+        bind(user.tenant());
+        return user;
     }
 
     void audit(User user, String action, String detail) {

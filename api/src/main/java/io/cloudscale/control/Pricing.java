@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 class Pricing {
     private final Forecasts forecasts;
     private final Access access;
-    Pricing(Forecasts forecasts) { this.forecasts=forecasts; access=forecasts.access; }
+    Pricing(Forecasts forecasts) { this.forecasts=forecasts; access=forecasts.access(); }
 
     record Prices(@NotNull @DecimalMin("0") @DecimalMax("100000") Double cpuHourPrice,
                   @NotNull @DecimalMin("0") @DecimalMax("100000") Double gibHourPrice,
@@ -35,7 +35,7 @@ class Pricing {
 
     @GetMapping("/costs")
     Costs.Estimate estimate(@RequestParam String workloadId) {
-        var w=forecasts.inventory.workload(access.user(),workloadId);
+        var w=forecasts.inventory().workload(access.user(),workloadId);
         var p=read();
         return Costs.estimate(forecasts.dataset(w,"CPU"),(double)w.get("cpu"),(double)w.get("memory"),
             p.cpuHourPrice(),p.gibHourPrice());

@@ -1,0 +1,5 @@
+FROM eclipse-temurin:25-jre
+WORKDIR /srv
+COPY --chmod=0555 *.jar lib/
+USER 10001
+ENTRYPOINT ["java","-cp","lib/*","io.cloudscale.control.CloudScale"]

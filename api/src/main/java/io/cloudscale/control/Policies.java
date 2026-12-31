@@ -21,12 +21,12 @@ class Policies {
     Policies(Forecasts forecasts,JsonMapper json) {
         this.forecasts=forecasts;
         this.json=json;
-        this.access=forecasts.access;
+        this.access=forecasts.access();
         this.db=access.db;
     }
 
-    Inventory.Agent resolve(String auth) { return forecasts.inventory.resolve(auth,false); }
-    Map<String,Object> scope(User u,String id) { return forecasts.inventory.workload(u,id); }
+    Inventory.Agent resolve(String auth) { return forecasts.inventory().resolve(auth,false); }
+    Map<String,Object> scope(User u,String id) { return forecasts.inventory().workload(u,id); }
 
     @GetMapping("/workloads/{id}/policy")
     Policy get(@PathVariable String id) { return read(scope(access.user(),id)); }
@@ -65,7 +65,7 @@ class Policies {
         var data=forecasts.dataset(w,"CPU");
         var cpu=Baselines.forecast(data,"CPU",15);
         Forecast rps=null;
-        var raw=forecasts.metrics.history(w,14*1440);
+        var raw=forecasts.metrics().history(w,14*1440);
         if(raw.stream().allMatch(p->p.rps()!=null)) rps=Baselines.forecast(data,"RPS",15);
         Long last=db.queryForObject("SELECT max(approved) FROM recommendation WHERE workload_id=? AND status<>'QUEUED'",Long.class,w.get("id"));
         int max=w.get("hpa_max")==null?Integer.MAX_VALUE:(int)w.get("hpa_max");

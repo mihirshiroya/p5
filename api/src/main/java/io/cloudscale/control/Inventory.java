@@ -85,9 +85,11 @@ class Inventory {
         if(!auth.startsWith("Bearer ")) throw unauthorized();
         String lookup=enroll?"enrollment=? AND expires>?":"credential=? AND demo=false";
         String hash=digest(auth.substring(7));
-        return db.query("SELECT id,tenant FROM cluster WHERE "+lookup+" FOR UPDATE",
+        var principal=db.query("SELECT id,tenant FROM cluster WHERE "+lookup+" FOR UPDATE",
             (rs,i)->new Agent(rs.getString(1),rs.getString(2)),enroll?new Object[]{hash,now()}:new Object[]{hash})
             .stream().findFirst().orElseThrow(Access::unauthorized);
+        access.bind(principal.tenant());
+        return principal;
     }
 
     @PostMapping("/agent/heartbeat")
@@ -135,6 +137,7 @@ class Inventory {
     }
 
     Map<String,Object> workload(User u,String id) {
+        access.bind(u.tenant());
         return db.queryForList("""
             SELECT w.*,c.seen,c.demo FROM workload w JOIN cluster c ON c.id=w.cluster_id
             WHERE c.tenant=? AND w.id=? AND w.active AND (?='*' OR w.namespace=?)

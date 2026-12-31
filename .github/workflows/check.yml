@@ -13,10 +13,23 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew test :api:bundle
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install cryptography==46.0.5 && tests/run-signed
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
       - run: cd web && npm ci && npm test && npm run build && npm audit --audit-level=high
+      - name: Exercise the console
+        run: |
+          COOKIE_SECURE=false java -cp "api/build/bundle/*" io.cloudscale.control.CloudScale &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          cd web
+          npx playwright install --with-deps chromium
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://localhost:8080/actuator/health
+          npm run test:e2e
       - uses: aquasecurity/trivy-action@0.33.1
         with:
           scan-type: fs

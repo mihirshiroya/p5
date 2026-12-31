@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+@org.springframework.transaction.annotation.Transactional
 @RestController
 @RequestMapping("/api/v1")
 class Reports {
@@ -23,16 +24,16 @@ class Reports {
 
     @PostMapping("/simulations")
     List<Simulator.Result> simulate(@RequestBody @Valid Scenario request) {
-        var w=forecasts.inventory.workload(forecasts.access.user(),request.workloadId());
+        var w=forecasts.inventory().workload(forecasts.access().user(),request.workloadId());
         return Simulator.run(forecasts.dataset(w,"RPS"),policies.read(w),request.horizonMinutes());
     }
 
     @GetMapping(value="/reports",produces="text/csv")
     ResponseEntity<StreamingResponseBody> csv(@RequestParam String workloadId) {
-        var u=forecasts.access.user();
-        var w=forecasts.inventory.workload(u,workloadId);
-        var data=forecasts.metrics.history(w,14*1440);
-        forecasts.access.audit(u,"export",workloadId);
+        var u=forecasts.access().user();
+        var w=forecasts.inventory().workload(u,workloadId);
+        var data=forecasts.metrics().history(w,14*1440);
+        forecasts.access().audit(u,"export",workloadId);
         return ResponseEntity.ok().header("Content-Disposition","attachment; filename=telemetry.csv")
             .body(out->{
                 out.write("at,cpu,memory,rps,replicas\r\n".getBytes(UTF_8));
