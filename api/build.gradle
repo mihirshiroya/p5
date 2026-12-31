@@ -1,7 +1,10 @@
 plugins { id 'java' }
+tasks.withType(JavaCompile).configureEach { options.compilerArgs.add("-parameters") }
 repositories { mavenCentral() }
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
 dependencies {
+    implementation "org.springframework.boot:spring-boot-starter-security"
+    implementation "org.bouncycastle:bcprov-jdk18on:1.83"
     implementation platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.boot.get()}")
     implementation platform("org.springframework.modulith:spring-modulith-bom:${libs.versions.modulith.get()}")
     ['webmvc', 'actuator', 'jdbc', 'flyway', 'validation'].each {

@@ -1,0 +1,58 @@
+"""Black-box session, tenancy and role tests against a disposable running API."""
+import json
+import os
+import urllib.request
+import urllib.error
+import uuid
+from http.cookiejar import CookieJar
+
+BASE = os.getenv("API", "http://localhost:8080") + "/api/v1"
+run = uuid.uuid4().hex
+
+
+class Client:
+    def __init__(self):
+        self.http = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+
+    def call(self, path, body=None, *, method=None, status=200, headers=None, csrf=True):
+        headers = dict(headers or {})
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+            if csrf:
+                headers["X-CSRF-TOKEN"] = self.call("/csrf")["token"]
+            body = json.dumps(body).encode()
+        try:
+            resp = self.http.open(urllib.request.Request(BASE + path, body, headers, method=method), timeout=20)
+        except urllib.error.HTTPError as e:
+            resp = e
+        data = resp.read()
+        assert resp.status == status, (path, resp.status, data[:300])
+        return json.loads(data) if data and status == 200 else None
+
+    def signup(self, name, invite=None):
+        return self.call("/auth/signup", dict(email=name+run+"@example.org", name=name,
+                         password=run, org=name, invitation=invite))
+
+
+a, b, viewer = Client(), Client(), Client()
+a.call("/auth/me", status=401)
+a.call("/auth/signup", {}, csrf=False, status=403)
+owner = a.signup("owner")
+other = b.signup("other")
+assert other["tenant"] != owner["tenant"]
+invite = a.call("/invitations", dict(email="reader"+run+"@example.org", role="VIEWER", scope="default"))
+assert viewer.signup("reader", invite["token"])["tenant"] == owner["tenant"]
+viewer.call("/members", status=403)
+viewer.call("/keys", dict(scope="*"), status=403)
+assert len(a.call("/members")) == 2 and len(b.call("/members")) == 1
+assert all(row["actor"] == other["email"] for row in b.call("/audit-logs"))
+key = a.call("/keys", dict(scope="default"))["token"]
+machine = Client()
+auth = {"Authorization": "Bearer " + key}
+assert machine.call("/auth/me", headers=auth)["role"] == "VIEWER"
+a.call("/keys", dict(scope="default"))
+machine.call("/auth/me", headers=auth, status=401)
+a.call("/auth/logout", {})
+a.call("/auth/me", status=401)
+a.call("/auth/login", dict(email=owner["email"], password=run))
+print("Sessions, CSRF, invitations, scoped keys, audit and tenant checks passed")
