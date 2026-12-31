@@ -105,3 +105,6 @@ code { display: block; overflow-wrap: anywhere; white-space: pre-wrap; padding: 
   header span { display: none; }
   .panel { padding: 16px; }
 }
+.picker { position: relative; max-width: 100%; }
+.picker svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; width: 16px; color: var(--muted); }
+.picker select { padding-left: 36px; font-size: 13px; font-weight: 530; cursor: pointer; border-color: var(--line); }

@@ -1,3 +1,5 @@
+import { Fleet } from "./Fleet"
+import { Layers3 } from "lucide-react"
 import { useEffect, useState, type ComponentType } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -9,6 +11,7 @@ import { Settings, Audit } from './Settings'
 
 type Page = { path: string; label: string; icon: LucideIcon; view: ComponentType<{ user: User }> }
 const pages: Page[] = [
+  {path: "/infrastructure", label: "Infrastructure", icon: Layers3, view: Fleet},
   {path: '/settings', label: 'Workspace', icon: Settings2, view: Settings},
   {path: '/audit', label: 'Audit log', icon: Activity, view: Audit},
 ]
@@ -17,7 +20,12 @@ function Workspace({ user }: { user: User }) {
   const cache = useQueryClient()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
-  const page = pages.find(p => p.path === pathname)
+  const available = pages.filter(p => {
+    if (p.path === "/audit") return user.scope === "*" && ["ADMIN","SRE","AUDITOR"].includes(user.role)
+    if (p.path === "/settings") return ["ADMIN","AUDITOR"].includes(user.role)
+    return true
+  })
+  const page = available.find(p => p.path === pathname)
   const logout = useMutation({ mutationFn: () => send('/auth/logout'), onSuccess: () => {
     cache.clear()
     cache.setQueryData(['session'], null)
@@ -28,7 +36,7 @@ function Workspace({ user }: { user: User }) {
     <aside className={'sidebar' + (open ? ' open' : '')}>
       <div className="row"><Brand />{toggle}</div>
       <nav>
-        {pages.map(({ path, icon: Icon, label }) => <NavLink key={path} to={path} end onClick={() => setOpen(false)}><Icon />{label}</NavLink>)}
+        {available.map(({ path, icon: Icon, label }) => <NavLink key={path} to={path} end onClick={() => setOpen(false)}><Icon />{label}</NavLink>)}
       </nav>
       <div className="profile">
         <div className="avatar">{user.name.slice(0, 2).toUpperCase()}</div>
@@ -42,8 +50,8 @@ function Workspace({ user }: { user: User }) {
         {logout.error && <p role="alert">{logout.error.message}</p>}
         <h1>{page?.label}</h1>
         <Routes>
-          {pages.map(({ path, view: View }) => <Route key={path} path={path} element={<View user={user} />} />)}
-          <Route path="*" element={<Navigate replace to={pages[0].path} />} />
+          {available.map(({ path, view: View }) => <Route key={path} path={path} element={<View user={user} />} />)}
+          <Route path="*" element={<Navigate replace to={available[0].path} />} />
         </Routes>
       </main>
     </div>

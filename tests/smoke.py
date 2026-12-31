@@ -56,3 +56,19 @@ a.call("/auth/logout", {})
 a.call("/auth/me", status=401)
 a.call("/auth/login", dict(email=owner["email"], password=run))
 print("Sessions, CSRF, invitations, scoped keys, audit and tenant checks passed")
+
+registration = a.call("/clusters", dict(name="integration"))
+agent = Client()
+bootstrap = {"Authorization": "Bearer " + registration["token"]}
+enrolled = agent.call("/agent/enroll", {}, headers=bootstrap, csrf=False)
+agent.call("/agent/enroll", {}, headers=bootstrap, csrf=False, status=401)
+bearer = {"Authorization": "Bearer " + enrolled["token"]}
+spec = dict(namespace="private", name="orders", kind="Deployment", replicas=3,
+            cpuRequest=.5, memoryRequest=512, hpaMin=2, hpaMax=10, capacity=8)
+heartbeat = dict(workloads=[spec], inventory=dict(nodes=[]))
+assert not agent.call("/agent/heartbeat", heartbeat, headers=bearer, csrf=False)["commands"]
+path = "/clusters/" + registration["id"] + "/workloads"
+wid = a.call(path)[0]["id"]
+assert b.call(path) == [] and viewer.call(path) == []
+assert a.call("/demo", {})["id"] != registration["id"]
+print("One-time enrollment, heartbeat and namespace isolation passed")

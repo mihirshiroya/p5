@@ -21,8 +21,8 @@ function Issue({ invite = false }) {
     mutationFn: (form: HTMLFormElement) => send<{token: string}>(invite ? '/invitations' : '/keys', Object.fromEntries(new FormData(form)))
   })
   return <section className="panel stack">
-    <h2>{invite ? 'Invite a member' : 'Issue API key'}</h2>
-    <form className="grid-form" onSubmit={e => { e.preventDefault(); action.mutate(e.currentTarget) }}>
+    <h2>{invite ? 'Invite a member' : 'Rotate read-only API key'}</h2>
+    {!invite && <p>Generating a key replaces any existing key for this scope. The new key lasts 30 days.</p>}<form className="grid-form" onSubmit={e => { e.preventDefault(); action.mutate(e.currentTarget) }}>
       {invite && <><label>Email<input required type="email" name="email" /></label>
       <label>Role<select name="role">{['VIEWER','DEVELOPER','AUDITOR','SRE','FINOPS','ADMIN'].map(role => <option key={role}>{role}</option>)}</select></label></>}
       <label>Scope<input required name="scope" defaultValue="*" /></label>

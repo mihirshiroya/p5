@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Prerequisites: Docker, kind, kubectl and Helm. Never apply to the current context.
+set -euo pipefail
+cluster=cloudscale
+context="kind-$cluster"
+if ! kind get clusters | grep -Fxq "$cluster"; then
+  kind create cluster --name "$cluster" --wait 120s
+fi
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts --force-update
+helm upgrade --install metrics prometheus-community/kube-prometheus-stack \
+  --kube-context "$context" -n monitoring --create-namespace --wait --timeout 10m \
+  --set grafana.enabled=false --set alertmanager.enabled=false \
+  --set prometheus.prometheusSpec.scrapeInterval=15s
+kubectl --context "$context" apply -f - <<'YAML'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  namespace: default
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: orders}
+  template:
+    metadata:
+      labels: {app: orders}
+    spec:
+      containers:
+      - name: orders
+        image: nginx:1.29-alpine
+        resources:
+          requests: {cpu: 500m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: orders, namespace: default}
+spec:
+  selector: {app: orders}
+  ports: [{port: 80}]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: orders, namespace: default}
+spec:
+  minReplicas: 3
+  maxReplicas: 10
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: orders
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target: {type: Utilization, averageUtilization: 60}
+YAML
+kubectl --context "$context" -n default rollout status deploy/orders
+docker build -t cloudscale-agent:local -f agent/Dockerfile .
+kind load docker-image --name "$cluster" cloudscale-agent:local

@@ -1,0 +1,4 @@
+endpoint: ""
+image: cloudscale-agent:local
+secretName: cloudscale-agent
+storage: 128Mi

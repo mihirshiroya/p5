@@ -21,6 +21,17 @@ export function Login({ signup = false }) {
       navigate('/', { replace: true })
     },
   })
+  const demo = useMutation({
+    mutationFn: async () => {
+      const suffix = crypto.randomUUID()
+      await send('/auth/signup', {
+        name: 'Demo Explorer', email: 'demo-' + suffix + '@example.invalid',
+        password: crypto.randomUUID(), org: 'Sandbox ' + suffix.slice(0, 6)
+      })
+      await send('/demo')
+    },
+    onSettled: () => cache.invalidateQueries({ queryKey: ['session'] }),
+  })
   const title = signup ? 'Create account' : 'Sign in'
   return <Access>
     <h1>{title}</h1>
@@ -36,8 +47,14 @@ export function Login({ signup = false }) {
         <button className="icon" type="button" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? <EyeOff /> : <Eye />}</button>
       </div></label>
       {action.error && <p role="alert">{action.error.message}</p>}
-      <button disabled={action.isPending}>{action.isPending ? 'Please wait…' : title}<ArrowRight /></button>
+      <button disabled={action.isPending || demo.isPending}>{action.isPending ? 'Please wait…' : title}<ArrowRight /></button>
     </form>
+    {!signup && <div className="stack mb-6">
+      <button className="secondary w-full" disabled={action.isPending || demo.isPending} onClick={() => demo.mutate()}>
+        {demo.isPending ? 'Creating demo workspace…' : 'Explore demo'} <ArrowRight />
+      </button>
+      {demo.error && <p role="alert">{demo.error.message}</p>}
+    </div>}
     <p className="switch">{signup ? 'Already have an account?' : 'New to CloudScale?'} <Link className="link" to={signup ? '/login' : '/signup'}>{signup ? 'Sign in' : 'Create account'}</Link></p>
   </Access>
 }

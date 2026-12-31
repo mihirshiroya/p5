@@ -1,0 +1,29 @@
+# CloudScale cluster agent
+
+Run `./gradlew :agent:test :agent:installDist` with JDK 25. The agent runs a single outbound HTTPS client, watches core, apps/v1 and autoscaling/v2 inventory with Fabric8, and sends a fresh snapshot every 30 seconds. Only identifiers, workload counts, resource estimates and HPA bounds are exported. The capacity estimate counts schedulable node slots, CPU and memory requests and excludes hard taints. It cannot predict all scheduler placement constraints. A disconnected inventory watch suppresses heartbeats.
+
+## Local cluster
+
+From the repository root run `./agent/kind-demo` with Docker, kind, Helm and kubectl. It creates a dedicated kind cluster, installs Prometheus, applies a three-replica sample with an HPA, and loads the agent image. Kind needs cgroup delegation under rootless Docker. For reactive HPA tests also provision the Kubernetes resource metrics API and confirm `kubectl --context kind-cloudscale top pods` succeeds. Inspect the sample with
+
+```sh
+kubectl --context kind-cloudscale -n monitoring port-forward svc/prometheus-operated 9090:9090
+# In another shell after several scrapes
+curl -fsSG http://localhost:9090/api/v1/query --data-urlencode 'query=sum(rate(container_cpu_usage_seconds_total{namespace="default",pod=~"orders-.*",container="orders"}[2m]))'
+```
+
+## Connect
+
+Provide an HTTPS control plane origin reachable from the cluster. Terminate mTLS at the ingress and require client certificates there. Generate a one-time enrollment token for this cluster and store it in a protected local file outside the checkout. Client keys must use unencrypted PKCS#8 PEM. Omit ca.crt for a publicly trusted server, and omit both tls files only for a development ingress using server-only TLS.
+
+```sh
+kubectl --context kind-cloudscale create namespace cloudscale
+kubectl --context kind-cloudscale -n cloudscale create secret generic cloudscale-agent \
+  --from-file=token=/secure/token --from-file=ca.crt=/secure/ca.crt \
+  --from-file=tls.crt=/secure/client.crt --from-file=tls.key=/secure/client.key
+helm upgrade --install cloudscale deploy/agent --kube-context kind-cloudscale -n cloudscale \
+  --set-string endpoint=https://control.example
+kubectl --context kind-cloudscale -n cloudscale rollout status deploy/cloudscale-agent
+```
+
+The chart needs a default storage class. The enrolled bearer credential is kept in a private file on the PVC and reused after restarts. Encrypt Secrets and persistent volumes at rest, restrict access to the namespace and restart the pod after certificate rotation. If the initial enrollment response is lost, revoke the registration and issue a fresh token. A successful rollout only confirms startup. Verify heartbeat and inventory at the control plane. For remote clusters publish the image to your registry and override `image` with an immutable reference.

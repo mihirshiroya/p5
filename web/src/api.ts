@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-export type User = { email: string; name: string; role: string; org: string }
+export type User = { email: string; name: string; role: string; org: string; scope:string; tenant:string }
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message) }
 }
