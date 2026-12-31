@@ -1,3 +1,5 @@
+import { Simulation } from "./Simulation"
+import { FlaskConical } from "lucide-react"
 import { Costs } from "./Costs"
 import { Wallet } from "lucide-react"
 import { Anomalies } from "./Anomalies"
@@ -34,6 +36,7 @@ const pages: Page[] = [
   {path: "/scaling", label: "Scaling", icon: SlidersHorizontal, view: Scaling},
   {path: "/anomalies", label: "Anomalies", icon: TriangleAlert, view: Anomalies},
   {path: "/cost", label: "Cost explorer", icon: Wallet, view: Costs},
+  {path: "/simulation", label: "Simulation", icon: FlaskConical, view: Simulation},
   {path: "/backtesting", label: "Backtesting", icon: Gauge, view: Benchmark},
   {path: "/models", label: "Model centre", icon: BrainCircuit, view: Models},
   {path: '/settings', label: 'Workspace', icon: Settings2, view: Settings},

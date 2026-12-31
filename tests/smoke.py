@@ -122,3 +122,12 @@ viewer.call("/pricing", price, method="PUT", status=403)
 assert b.call("/pricing") != price
 cost = a.call("/costs?workloadId="+sample_id)
 assert abs(cost["total"] - cost["cpuCost"] - cost["memoryCost"]) < .0001
+before = a.call("/recommendations")
+sim = a.call("/simulations", dict(workloadId=sample_id,horizonMinutes=15))
+assert {s["strategy"] for s in sim} == {"FIXED","HPA","PREDICTIVE"}
+assert a.call("/recommendations") == before
+import csv
+with a.http.open(BASE+"/reports?workloadId="+sample_id) as response:
+    report = list(csv.reader(response.read().decode().splitlines()))
+assert len(report) == 20161 and report[0] == ["at","cpu","memory","rps","replicas"]
+print("Anomaly access, pricing, costs, simulation and CSV checks passed")
